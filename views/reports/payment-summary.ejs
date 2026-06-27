@@ -1,0 +1,53 @@
+<!-- NexusPay Payment Summary Report Template -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Payment Summary</title>
+  <style>
+    body { font-family: 'Helvetica', sans-serif; margin: 40px; }
+    h1 { color: #1a56db; }
+    .summary-box { background: #f0f5ff; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background: #1a56db; color: white; }
+    .footer { margin-top: 40px; font-size: 11px; color: #888; }
+  </style>
+</head>
+<body>
+  <h1>Payment Summary Report</h1>
+  <p>Generated: <%- generatedAt %></p>
+
+  <div class="summary-box">
+    <h2>Summary</h2>
+    <p>Total Payments: <%= data?.summary?.totalCount || 0 %></p>
+    <p>Total Volume: $<%= (data?.summary?.totalVolume || 0).toLocaleString() %></p>
+    <p>Period: <%= startDate || 'N/A' %> to <%= endDate || 'N/A' %></p>
+  </div>
+
+  <% if (data?.payments && data.payments.length > 0) { %>
+    <table>
+      <tr>
+        <th>ID</th>
+        <th>Date</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Description</th>
+      </tr>
+      <% data.payments.forEach(p => { %>
+        <tr>
+          <td><%= p.paymentId %></td>
+          <td><%= new Date(p.createdAt).toLocaleDateString() %></td>
+          <td>$<%= (p.amount || 0).toLocaleString() %></td>
+          <td><%= p.status %></td>
+          <td><%= p.description || '-' %></td>
+        </tr>
+      <% }); %>
+    </table>
+  <% } %>
+
+  <div class="footer">
+    <p>NexusPay POD - Confidential</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusPay POD - Report Viewer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+  <nav class="bg-white shadow-sm border-b">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-bold text-gray-800">Report Viewer</h1>
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-gray-600">User: <%- user?.username %></span>
+        <a href="/dashboard" class="text-sm text-blue-600 hover:text-blue-800">Back to Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-lg font-semibold mb-4">Report #<%= reportId %></h2>
+      <div id="reportContent">
+        <p class="text-gray-400 text-center py-8">Loading report data...</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold mb-4">Actions</h3>
+      <div class="flex gap-3">
+        <button onclick="exportPDF()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">Export PDF</button>
+        <button onclick="exportCSV()" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm">Export CSV</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const reportId = '<%= reportId %>';
+
+    async function loadReport() {
+      try {
+        const response = await fetch(`/api/reports/${reportId}`, {
+          headers: { 'Authorization': `Bearer ${getCookie('token')}` }
+        });
+        const data = await response.json();
+        document.getElementById('reportContent').innerHTML = data.html || 'Report data loaded.';
+      } catch (err) {
+        document.getElementById('reportContent').innerHTML = '<p class="text-red-500">Failed to load report</p>';
+      }
+    }
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return '';
+    }
+
+    function exportPDF() {
+      window.open(`/api/reports/${reportId}/export?format=pdf`, '_blank');
+    }
+
+    function exportCSV() {
+      window.open(`/api/reports/${reportId}/export?format=csv`, '_blank');
+    }
+
+    loadReport();
+  </script>
+</body>
+</html>
